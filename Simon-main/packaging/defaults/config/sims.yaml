@@ -1,0 +1,13 @@
+# كل شريحة = مودم واحد + بروفايل مشغّل.
+# أي مفتاح إضافي هنا يتجاوز قيمة البروفايل، و overrides تغيّر أي متغير بمسار منقوط.
+sims:
+  - id: sim1
+    label: "شريحة جيزي 1"
+    number: ""   # اختياري: يُكشف الرقم تلقائياً عبر USSD بعد اتصال المودم
+    modem: modem1
+    profile: djezzy
+    low_balance_alert: 500
+    # check_interval_min: 15
+    # overrides:
+    #   balance_check.ussd: "*710#"
+    #   actions.transfer: "*710*{number}*{amount}#"

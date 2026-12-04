@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SimMon — تصميم تجريبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--tx:#171b35;--mu:#68708b;--bd:#e6e8f0;--pri:#5948d5;--pri-s:#f0edff;--ok:#19985d;--ok-s:#e9f8ef;--bad:#bd2835;--bad-s:#fff0f1;--warn:#bd781b;--warn-s:#fff3df;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101426;--card:#191f35;--tx:#f1f2fb;--mu:#a4abc2;--bd:#2d3550;--pri:#9588ff;--pri-s:#2a264e;--ok:#5bd394;--ok-s:#173728;--bad:#ff858b;--bad-s:#3a2029;--warn:#f0bd69;--warn-s:#3a2d1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101426;--card:#191f35;--tx:#f1f2fb;--mu:#a4abc2;--bd:#2d3550;--pri:#9588ff;--pri-s:#2a264e;--ok:#5bd394;--ok-s:#173728;--bad:#ff858b;--bad-s:#3a2029;--warn:#f0bd69;--warn-s:#3a2d1b;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,Tahoma,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 42%,transparent);outline-offset:2px}
+.wrap{width:min(100% - 32px,720px);margin:0 auto;padding:0 0 35px}
+header{display:flex;align-items:center;gap:11px;padding:15px 0 13px}
+.logo{font-weight:700;font-size:21px;display:flex;align-items:center;gap:10px;letter-spacing:-.5px}
+.logo i{width:39px;height:39px;border-radius:11px;color:var(--pri);display:grid;place-items:center;font-style:normal;font-size:27px}
+.sp{margin-inline-start:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:99px;font-size:12.5px;background:var(--ok-s);color:var(--ok);font-weight:600;white-space:nowrap}
+.pill.off{background:var(--bad-s);color:var(--bad)}.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.ib{width:39px;height:39px;border-radius:11px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;font-size:22px;box-shadow:0 2px 7px rgba(20,25,50,.05)}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 14px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{position:relative;flex:1 0 31%;min-width:145px;min-height:94px;padding:10px 11px;border-radius:15px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 2px 5px rgba(22,27,55,.035)}
+.chip:before{content:"▦";font-size:15px;color:var(--pri);background:var(--pri-s);width:29px;height:29px;border-radius:8px;display:grid;place-items:center;position:absolute;inset-inline-start:10px;top:11px}
+.chip .chip-name{font-weight:700;font-size:14px}.chip .chip-number{font-size:13px;font-weight:600;direction:ltr}.chip .chip-state{font-size:12px;color:var(--ok);font-weight:600}
+.chip .dot{display:none}.chip.on{border:1.5px solid var(--pri);background:color-mix(in srgb,var(--pri-s) 45%,var(--card));box-shadow:0 2px 0 var(--pri)}.chip.offline .chip-state{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:17px;padding:17px;margin-bottom:13px;box-shadow:0 5px 15px rgba(22,27,55,.055)}
+.hero{overflow:hidden}.hero-main{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;gap:12px;min-height:132px}.balance-side{min-width:0}
+.bal{font-size:clamp(34px,7vw,52px);font-weight:700;letter-spacing:-1.3px;margin:0 0 3px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}.bal small{font-size:.48em;color:var(--tx);font-weight:700;letter-spacing:0}
+.delta{font-size:16px;font-weight:700;margin-top:5px}.delta.neg{color:var(--bad)}.delta.pos{color:var(--ok)}
+.chart-side{border-inline-start:1px solid var(--bd);padding-inline-start:12px;min-width:0}#spark{width:100%;height:108px;display:block;overflow:visible}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}.sim-meta{display:flex;flex-direction:column;min-width:0}.sim-meta strong{font-size:14px}.sim-meta span{font-size:12px;color:var(--mu);direction:ltr;text-align:right}
+.check-date{font-size:12px;margin-top:10px}
+.btn{border:0;background:var(--pri);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:13px 16px;border-radius:13px;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 4px 10px color-mix(in srgb,var(--pri) 20%,transparent)}.btn:disabled{opacity:.65;cursor:default}.refresh{font-size:25px;line-height:1}
+.alert{display:flex;gap:10px;align-items:center;background:var(--warn-s);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 24%,transparent);border-radius:13px;padding:11px 13px;margin:0 0 13px;font-size:13px}.alert b{display:block;font-weight:700;margin-bottom:1px}.alert-mark{width:31px;height:31px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--warn);color:white;font-size:18px;font-weight:700}
+.tabs{display:flex;gap:3px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;margin:0 0 13px;box-shadow:0 3px 10px rgba(22,27,55,.04)}
+.tab{flex:1;min-width:0;text-align:center;padding:10px 5px;border-radius:10px;border:0;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.tab.on{background:var(--pri);color:#fff;box-shadow:0 3px 7px color-mix(in srgb,var(--pri) 20%,transparent)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px 8px;text-align:center;min-width:0;box-shadow:0 2px 7px rgba(22,27,55,.035)}.tile .mu{font-size:12px;white-space:nowrap}.tile .v{font-size:clamp(14px,2.4vw,19px);font-weight:700;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tile.in{background:var(--ok-s);border-color:transparent}.tile.in .v{color:var(--ok)}.tile.out{background:var(--warn-s);border-color:transparent}.tile.out .v{color:var(--warn)}.tile.und{background:var(--bad-s);border-color:transparent}.tile.und .v{color:var(--bad)}
+.tile-icon{font-size:21px;line-height:1.2;margin-bottom:5px;font-weight:700}.tile-icon.wallet{color:#3156bb}.tile-icon.calendar{color:var(--ok)}.tile.out .tile-icon{color:var(--warn)}.tile-icon.stop{color:var(--bad)}
+.activity{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(22,27,55,.05)}
+.activity-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 8px}.activity-head strong{font-size:15px;border-inline-start:4px solid var(--pri);padding-inline-start:9px}.activity-head a{font-size:13px;color:var(--pri);text-decoration:none;font-weight:700}
+.list{background:var(--card);overflow:hidden}.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.ic{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}.ic.in{background:var(--ok-s);color:var(--ok)}.ic.out{background:var(--bad-s);color:var(--bad)}.ic.sms{background:var(--pri-s);color:var(--pri)}.ic.warn{background:var(--warn-s);color:var(--warn)}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-weight:700;font-size:14px}.row .t span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;direction:ltr;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.amt.in{color:var(--ok)}.amt.out{color:var(--bad)}.amt.warn{color:var(--warn)}
+.foot{display:flex;gap:10px;margin:13px 4px 0}.foot button{flex:1;padding:12px 8px;border-radius:13px;border:0;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 9px rgba(22,27,55,.09)}.foot button span{font-size:20px;vertical-align:-2px;margin-inline-end:5px}.foot .excel{background:#20985f}.foot .csv{background:var(--pri)}
+@media(max-width:440px){.wrap{width:calc(100% - 24px)}header{padding-top:12px}.logo{font-size:19px}.chip{min-width:137px;min-height:91px}.hero-main{grid-template-columns:minmax(0,1fr) 34%;gap:8px;min-height:118px}.bal{font-size:clamp(31px,8vw,40px)}#spark{height:88px}.delta{font-size:14px}.tiles{gap:6px}.tile{padding:9px 4px;border-radius:12px}.tile .mu{font-size:11px}.tile .v{font-size:14px}.tile-icon{font-size:19px}.tab{font-size:12.5px;padding:10px 2px}.activity-head{padding-inline:12px}.row{padding:11px 10px;gap:8px}.amt{font-size:13px}}
+@media(max-width:350px){.pill{font-size:11px;padding:4px 7px}.hero-main{grid-template-columns:minmax(0,1fr) 30%}.bal{font-size:29px}.tile .v{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><i aria-hidden="true">♧</i><span>SimMon</span></div>
+  <span class="pill sp" id="net"><span class="dot"></span>الحاسوب متصل</span>
+  <button class="ib" title="خروج" aria-label="خروج">⇥</button>
+</header>
+<div class="chips" id="chips" aria-label="اختيار الشريحة"></div>
+<section class="card hero" aria-label="ملخص الرصيد">
+  <div class="hero-main">
+    <div class="balance-side"><div class="bal" id="bal"></div><div class="delta" id="dl"></div><div class="mu check-date" id="chk"></div></div>
+    <div class="chart-side"><svg id="spark" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="مخطط تغير الرصيد"></svg></div>
+  </div>
+  <div class="hero-meta"><div class="sim-meta"><strong id="lbl"></strong><span id="num"></span></div><span class="pill" id="modem"><span class="dot"></span>المودم يعمل</span></div>
+  <button class="btn" id="check"><span class="refresh">⟳</span> فحص الرصيد الآن</button>
+</section>
+<div class="alert" id="alert"><span class="alert-mark">!</span><div><b>فرق غير مصرّح −100 DA</b>اكتُشف في فحص 14:30 ولا توجد عملية تفسّره (قد يكون استهلاك مكالمات أو إنترنت).</div></div>
+<div class="tabs" id="tabs" role="tablist" aria-label="أقسام السجل">
+  <button class="tab on" data-k="tx" role="tab" aria-selected="true">☷　العمليات</button>
+  <button class="tab" data-k="snap" role="tab" aria-selected="false">سجل الأرصدة</button>
+  <button class="tab" data-k="sms" role="tab" aria-selected="false">☏　الرسائل</button>
+</div>
+<div class="tiles">
+  <div class="tile"><div class="tile-icon wallet">▣</div><div class="mu">رصيد البداية</div><div class="v" id="t1"></div></div>
+  <div class="tile in"><div class="tile-icon calendar">▦</div><div class="mu">داخل اليوم</div><div class="v" id="t2"></div></div>
+  <div class="tile out"><div class="tile-icon calendar">▣</div><div class="mu">خارج اليوم</div><div class="v" id="t3"></div></div>
+  <div class="tile und"><div class="tile-icon stop">⊘</div><div class="mu">فرق غير مصرّح</div><div class="v" id="t4"></div></div>
+</div>
+<section class="activity"><div class="activity-head"><strong id="list-title">آخر العمليات</strong><a href="#" id="view-all">عرض الكل ‹</a></div><div class="list" id="list"></div></section>
+<div class="foot"><button class="excel"><span>▤</span> تصدير Excel</button><button class="csv"><span>▤</span> تصدير CSV</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const f=n=>Number(n).toLocaleString('en-US');
+const SIMS=[
+ {id:'s1',label:'شريحة جيزي 1',number:'0784 42 52 98',bal:22340,prev:22790,und:-100,ok:true,pts:[24100,23800,23600,23100,22900,22790,22440,22340]},
+ {id:'s2',label:'شريحة موبيليس',number:'0660 11 22 33',bal:5120,prev:5120,und:0,ok:true,pts:[5800,5600,5400,5300,5200,5120,5120,5120]},
+ {id:'s3',label:'شريحة أوريدو',number:'0550 98 76 54',bal:480,prev:900,und:0,ok:false,pts:[1500,1300,1200,1100,900,900,700,480]}
+];
+const DATA={
+ tx:[['in','تعبئة','من 0770 12 34 56 · 14:02','+1,000'],['out','تحويل رصيد','إلى 0661 00 00 01 · 11:40','−200'],['in','تعبئة','من 0770 12 34 56 · 09:15','+200'],['out','تحويل رصيد','إلى 0550 55 55 55 · 08:30','−350']],
+ snap:[['sms','فحص مجدول','14:30 · 22,440 ← 22,340','−100'],['sms','فحص مجدول','14:00 · 22,440','0'],['sms','فحص يدوي','11:45 · 22,440','0'],['sms','فحص مجدول','11:00 · 23,100','0']],
+ sms:[['in','700','تم تعبئة رصيدك بمبلغ 1000 DA…','تعبئة'],['sms','Djezzy','عرض جديد: احصل على 5GB…','تجاهل'],['out','700','تم تحويل 200 DA إلى 0661…','تحويل']]
+};
+const ICON={in:'↓',out:'↑',sms:'✉',warn:'!'};
+let cur=SIMS[0],tab='tx';
+function spark(p,bad){const mx=Math.max(...p),mn=Math.min(...p),r=(mx-mn)||1;const c=getComputedStyle(document.documentElement).getPropertyValue('--pri').trim();const n=p.length,gap=8,w=(300-gap*(n-1))/n;$('spark').innerHTML=p.map((v,i)=>{const h=24+((v-mn)/r)*76;const x=i*(w+gap),y=112-h;const op=.48+(i/(n-1))*.5;return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${c}" opacity="${op.toFixed(2)}"/>`}).join('')}
+function renderChips(){$('chips').innerHTML=SIMS.map((s,i)=>`<button class="chip ${s.id===cur.id?'on':''} ${s.ok?'':'offline'}" data-id="${s.id}"><span class="chip-name">SIM ${i+1}</span><span class="chip-number">${s.number}</span><span class="chip-state">● ${s.ok?'نشطة':'معطلة'}</span></button>`).join('')}
+function render(){const s=cur;renderChips();
+ $('lbl').textContent=s.label;$('num').textContent=s.number;
+ $('bal').innerHTML=f(s.bal)+' <small>DA</small>';
+ const d=s.bal-s.prev;$('dl').className='delta '+(d<0?'neg':d>0?'pos':'');
+ $('dl').textContent=d===0?'بدون تغيير منذ أمس':(d<0?'▼ ':'▲ ')+f(Math.abs(d))+' DA عن أمس';
+ $('chk').textContent='آخر فحص: اليوم 14:30 · ينتهي الرصيد 2026‑12‑28';
+ const m=$('modem');m.className='pill'+(s.ok?'':' off');m.lastChild.textContent=s.ok?'المودم يعمل':'المودم متوقف';
+ $('alert').style.display=s.und?'flex':'none';
+ $('t1').textContent=f(s.prev);$('t2').textContent='+1,200';$('t3').textContent='−550';$('t4').textContent=(s.und?'−':'')+f(Math.abs(s.und))+' DA';
+ spark(s.pts);list()}
+function list(){$('list-title').textContent=tab==='tx'?'آخر العمليات':tab==='snap'?'آخر سجلات الأرصدة':'آخر الرسائل';$('list').innerHTML=DATA[tab].map(r=>`<div class="row"><div class="ic ${r[0]}">${ICON[r[0]]}</div><div class="t"><b>${r[1]}</b><span>${r[2]}</span></div><div class="amt ${tab==='sms'?'':r[0]==='sms'?(r[3]==='0'?'':'warn'):r[0]}">${r[3]}</div></div>`).join('')}
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){cur=SIMS.find(s=>s.id===b.dataset.id);render()}};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.k;document.querySelectorAll('.tab').forEach(t=>{const active=t===b;t.classList.toggle('on',active);t.setAttribute('aria-selected',active?'true':'false')});list()};
+$('check').onclick=function(){this.disabled=true;this.textContent='⏳ أُرسل للحاسوب…';setTimeout(()=>{this.textContent='✓ تم الفحص';setTimeout(()=>{this.disabled=false;this.textContent='فحص الرصيد الآن'},1800)},2200)};
+render();
+</script>
+</body>
+</html>

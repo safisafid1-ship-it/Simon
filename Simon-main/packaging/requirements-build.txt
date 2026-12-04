@@ -1,0 +1,4 @@
+nuitka>=2.4
+ordered-set>=4.1
+zstandard>=0.22
+pyinstaller>=6.6   # احتياطي فقط (-Tool pyinstaller)

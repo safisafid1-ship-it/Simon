@@ -1,0 +1,18 @@
+# قالب لمشغّل آخر: انسخه وعدّل الأكواد والـ regex.
+name: mobilis
+extends: djezzy        # يرث كل شيء من djezzy ثم يتجاوز ما تكتبه هنا
+
+allowed_senders: ["Mobilis"]   # اسم المرسل كما يظهر في رسائل التعبئة
+
+number_check:
+  ussd: "*101#"
+
+balance_check:
+  ussd: "*222#"
+  total: [main]
+  parse:
+    main: 'solde\s*(?:est\s*de)?\s*:?\s*(\d[\d.,]*)\s*DA'
+  expiry: ''
+
+actions:
+  transfer: "*222*{number}*{amount}#"

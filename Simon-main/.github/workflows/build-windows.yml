@@ -1,0 +1,127 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      # 1. تحميل المشروع
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. إعداد Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. تجهيز ملفات الإعداد المطلوبة للاختبارات (مودم وهمي)
+      - name: Prepare test config
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path config | Out-Null
+          $lines = @(
+            "modems:",
+            "  - id: modem1",
+            "    type: fake",
+            "    auto_events: false"
+          )
+          $lines | Set-Content -Path config/settings.yaml -Encoding utf8
+          Copy-Item packaging/defaults/config/sims.yaml config/sims.yaml -Force
+
+      # 4. تثبيت Inno Setup
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      # 5. بناء SimMon.exe و SimMon_Setup.exe
+      - name: Build SimMon
+        shell: pwsh
+        run: |
+          & .\packaging\build.ps1 -Version 1.0.0
+
+      # 6. التأكد من وجود ملفات البناء
+      - name: Verify build outputs
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist\SimMon\SimMon.exe")) {
+            throw "SimMon.exe was not generated"
+          }
+
+          if (-not (Test-Path "dist\SimMon_Setup.exe")) {
+            throw "SimMon_Setup.exe was not generated"
+          }
+
+      # 7. اختبار النسخة المحمولة
+      - name: Smoke test (Portable EXE)
+        shell: pwsh
+        run: |
+          $env:SIMMON_HOME = Join-Path $env:RUNNER_TEMP "simhome"
+          $env:SIMMON_NO_BROWSER = "1"
+
+          & dist\SimMon\SimMon.exe simulate --seconds 5
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Simulation test failed"
+          }
+
+          if (-not (Test-Path "$env:SIMMON_HOME\data\simulate.db")) {
+            throw "Simulation database was not created"
+          }
+
+          & dist\SimMon\SimMon.exe parse --sim sim1 --balance "Credit 380 DA valables au 30/12/26"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Parser test failed"
+          }
+
+      # 8. اختبار التثبيت الصامت وإلغاء التثبيت
+      - name: Silent install / uninstall test
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP "SimMonInstall"
+
+          $install = Start-Process `
+            -FilePath "dist\SimMon_Setup.exe" `
+            -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/DIR=$d" `
+            -Wait -PassThru
+
+          if ($install.ExitCode -ne 0) {
+            throw "Installer failed with exit code $($install.ExitCode)"
+          }
+
+          if (-not (Test-Path "$d\SimMon.exe")) {
+            throw "Installation failed: SimMon.exe not found"
+          }
+
+          $uninstaller = Join-Path $d "unins000.exe"
+
+          if (-not (Test-Path $uninstaller)) {
+            throw "Uninstaller not found"
+          }
+
+          $uninstall = Start-Process `
+            -FilePath $uninstaller `
+            -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" `
+            -Wait -PassThru
+
+          if ($uninstall.ExitCode -ne 0) {
+            throw "Uninstallation failed"
+          }
+
+          if (Test-Path "$d\SimMon.exe") {
+            throw "Uninstallation did not remove SimMon.exe"
+          }
+
+      # 9. رفع ملفات البناء كـ Artifact
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimMon-windows
+          if-no-files-found: error
+          path: |
+            dist/SimMon_Setup.exe
+            dist/SimMon/
+          retention-days: 14

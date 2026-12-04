@@ -1,0 +1,46 @@
+# ======== الإعدادات العامة ========
+database: data/simmon.db
+
+web:
+  mode: status       # status = تطبيق الحاسوب يعرض الحالة فقط (الشريحة/النظام/المودم)؛ full = اللوحة الكاملة
+  host: 127.0.0.1      # ضع 0.0.0.0 للوصول من أجهزة أخرى (وضع token وإلا لا تفعل!)
+  port: 8080
+  token: ""            # كلمة سر للوحة والـ API (يُنصح بها بشدة عند فتحها للشبكة)
+
+telegram:
+  token: ""            # توكن البوت من @BotFather
+  chat_ids: []         # مثال: [123456789]
+
+# ======== المزامنة مع موقعك (الحاسوب -> الموقع) ========
+# الحاسوب يتصل بالموقع (اتصال خارجي فقط): لا حاجة لفتح منافذ أو IP ثابت.
+sync:
+  enabled: false
+  url: "https://sim.example.com"   # رابط موقعك
+  token: ""                        # = AGENT_TOKEN في الموقع (أو ضعه في متغير البيئة SIMMON_SYNC_TOKEN)
+  interval_sec: 10
+  send_sms_bodies: true            # false = لا ترسل نصوص الرسائل للموقع (تبقى محلياً فقط)
+  remote_commands: [check]         # الأوامر المسموح تنفيذها من الموقع (فحص الرصيد فقط؛ لا تحويلات ولا USSD)
+
+report_time: "23:55"   # وقت إرسال التقرير اليومي (فارغ = معطّل)
+
+# قيم افتراضية لكل الشرائح (يمكن تجاوزها في البروفايل أو في sims.yaml)
+defaults:
+  check_interval_min: 30
+  sms_poll_sec: 15
+  tolerance: 1.0
+  undeclared_alert: both
+  low_balance_alert: 0
+
+# ======== المودمات ========
+# type: fake    -> محاكي بدون عتاد (للتجربة)
+# type: hilink  -> Huawei E3531i في وضع HiLink (192.168.8.1)
+# type: serial  -> وضع Stick عبر منفذ COM
+modems:
+  - id: modem1
+    type: hilink
+    url: http://192.168.8.1/
+    username: ""        # إن كانت اللوحة محمية
+    password: ""
+  # - id: modem2
+  #   type: serial
+  #   port: COM3          # أو /dev/ttyUSB0

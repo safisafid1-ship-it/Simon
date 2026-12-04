@@ -1,0 +1,5 @@
+data/
+config/sims.yaml
+config/settings.yaml
+__pycache__/
+*.pyc

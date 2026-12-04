@@ -1,0 +1,17 @@
+name: ooredoo
+extends: djezzy
+
+allowed_senders: ["Ooredoo"]
+
+number_check:
+  ussd: "*113*1*1*1#"
+
+balance_check:
+  ussd: "*100#"
+  total: [main]
+  parse:
+    main: 'solde\s*:?\s*(\d[\d.,]*)\s*DA'
+  expiry: ''
+
+actions:
+  transfer: "*100*{number}*{amount}#"
