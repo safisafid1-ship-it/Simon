@@ -38,7 +38,7 @@ defaults:
 modems:
   - id: modem1
     type: hilink
-    url: http://192.168.8.1/
+    url: http://192.168.217.1
     username: ""        # إن كانت اللوحة محمية
     password: ""
   # - id: modem2
