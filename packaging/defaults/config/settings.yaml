@@ -4,7 +4,7 @@ database: data/simmon.db
 web:
   mode: status       # status = تطبيق الحاسوب يعرض الحالة فقط (الشريحة/النظام/المودم)؛ full = اللوحة الكاملة
   host: 127.0.0.1      # ضع 0.0.0.0 للوصول من أجهزة أخرى (وضع token وإلا لا تفعل!)
-  port: 8080
+  port: 8090
   token: ""            # كلمة سر للوحة والـ API (يُنصح بها بشدة عند فتحها للشبكة)
 
 telegram:
@@ -15,7 +15,7 @@ telegram:
 # الحاسوب يتصل بالموقع (اتصال خارجي فقط): لا حاجة لفتح منافذ أو IP ثابت.
 sync:
   enabled: false
-  url: "https://sim.example.com"   # رابط موقعك
+  url: "https://simon-v09"   # رابط موقعك
   token: "Xk9mQ2vLp7RtWz4NbY8cHd3Fs6Ja5GuE"                        # = AGENT_TOKEN في الموقع (أو ضعه في متغير البيئة SIMMON_SYNC_TOKEN)
   interval_sec: 10
   send_sms_bodies: true            # false = لا ترسل نصوص الرسائل للموقع (تبقى محلياً فقط)
