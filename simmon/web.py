@@ -1,5 +1,6 @@
 import hmac
 import json
+import os
 import logging
 import re
 import threading
@@ -181,7 +182,7 @@ def make_server(cfg, db, engine):
             import socketserver
             socketserver.TCPServer.server_bind(self)
             self.server_name, self.server_port = self.server_address[:2]
-    return _Server((web.get("host", "127.0.0.1"), int(web.get("port", 8080))), H)
+    return _Server((web.get("host", "127.0.0.1"), int(os.environ.get("SIMMON_PORT") or web.get("port", 8080))), H)
 
 
 def serve_background(server):
